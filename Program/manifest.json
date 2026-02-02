@@ -1,0 +1,21 @@
+{
+  "name": "Organic Grocer",
+  "short_name": "OrganicAI",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#FEFCE8",
+  "theme_color": "#3F6212",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://placehold.co/192x192/3F6212/ffffff?text=Org+AI",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://placehold.co/512x512/3F6212/ffffff?text=Org+AI",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

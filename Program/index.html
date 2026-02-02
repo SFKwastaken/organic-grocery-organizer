@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Organic Grocer AI</title>
+
+    <!-- TensorFlow.js & Teachable Machine -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+    <script
+        src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+
+
+
+    <!-- PWA & Mobile -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#3F6212">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <!-- Fonts & Styles -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Nunito:wght@400;600;700&family=Outfit:wght@400;600;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div id="ai-buddy" class="buddy-container">
+                <svg width="100" height="100" viewBox="0 0 100 100" class="buddy-svg">
+                    <!-- Glow Layer -->
+                    <circle cx="50" cy="50" r="45" class="buddy-glow" />
+                    <!-- Head -->
+                    <circle cx="50" cy="50" r="40" class="buddy-head" />
+                    <!-- Eyes -->
+                    <g class="eyes">
+                        <g class="eye left-eye">
+                            <circle cx="35" cy="45" r="8" fill="white" />
+                            <circle cx="35" cy="45" r="4" fill="#022c22" class="pupil" id="left-pupil" />
+                        </g>
+                        <g class="eye right-eye">
+                            <circle cx="65" cy="45" r="8" fill="white" />
+                            <circle cx="65" cy="45" r="4" fill="#022c22" class="pupil" id="right-pupil" />
+                        </g>
+                    </g>
+                    <!-- Mouth -->
+                    <path d="M35 65 Q50 75 65 65" stroke="#022c22" stroke-width="3" fill="none" stroke-linecap="round"
+                        class="buddy-mouth" />
+                </svg>
+            </div>
+            <h1>Organic Grocery Organizer</h1>
+            <p>Intelligent storage advice for your fresh haul.</p>
+        </header>
+
+        <!-- Main Content -->
+        <main>
+            <!-- Mode Switcher -->
+            <div class="mode-switcher glass-card" id="mode-switcher">
+                <div class="mode-highlighter"></div>
+                <button id="mode-upload" class="mode-btn active">
+                    <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    Photo
+                </button>
+                <button id="mode-live" class="mode-btn">
+                    <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                    Live Scanner
+                </button>
+            </div>
+
+            <!-- Unified Capture Box (Morphing Card) -->
+            <section id="capture-box" class="glass-card interactive-card">
+                <!-- Photo View -->
+                <div id="upload-view" class="view-content">
+                    <div class="upload-area" id="drop-area">
+                        <input type="file" id="file-input" accept="image/png, image/jpeg, image/jpg" hidden>
+                        <div class="upload-content" id="upload-content">
+                            <svg class="upload-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <p class="upload-text">Drop Image to Scan</p>
+                            <p class="upload-hint">Take a clear, distinct, and readable picture of the grocery item.</p>
+                        </div>
+                        <div class="preview-container hidden" id="preview-container">
+                            <img id="image-preview" src="" alt="Preview">
+                            <button class="close-btn" id="remove-btn" title="Remove">&times;</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live View -->
+                <div id="camera-view" class="view-content hidden">
+                    <div class="camera-wrapper">
+                        <video id="webcam" autoplay playsinline></video>
+                        <div class="camera-overlay">
+                            <div class="scanner-line"></div>
+                            <div class="corner-top-left"></div>
+                            <div class="corner-top-right"></div>
+                            <div class="corner-bottom-left"></div>
+                            <div class="corner-bottom-right"></div>
+                        </div>
+                    </div>
+                    <p class="camera-hint">Hold the camera and the grocery item steady. Ensure the live feed is clear
+                        and readable.</p>
+                </div>
+            </section>
+
+            <!-- Action Button -->
+            <div class="btn-container">
+                <button id="analyze-btn" class="btn-analyze interactive-btn" disabled>
+                    <span class="btn-text">Analyze Item</span>
+                    <span class="spinner hidden"></span>
+                    <span class="scanning-text hidden">Scanning...</span>
+                </button>
+            </div>
+
+            <!-- Results Section -->
+            <section class="results-card glass-card interactive-card hidden" id="results-card">
+                <div class="result-header">
+                    <div>
+                        <span class="category-pill" id="category-badge">Loading...</span>
+                        <h2 class="item-title" id="item-name">Thinking...</h2>
+                    </div>
+                </div>
+
+                <div class="result-body">
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <span class="result-label">
+                                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                                </svg>
+                                Storage
+                            </span>
+                            <p class="result-value" id="storage-text">...</p>
+                        </div>
+
+                        <div class="result-item">
+                            <span class="result-label">
+                                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                Freshness
+                            </span>
+                            <p class="result-value" id="freshness-text">...</p>
+                        </div>
+
+                        <div class="result-item full-width">
+                            <span class="result-label accent-label">
+                                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                </svg>
+                                Pro Tip
+                            </span>
+                            <p class="result-value" id="tip-text">...</p>
+                        </div>
+                    </div>
+                    <p class="ai-disclaimer card-disclaimer">Note: AI predictions are provided for guidance and may not
+                        be 100% accurate.</p>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <p class="ai-disclaimer footer-disclaimer">&copy; 2026 Organic Grocer. AI predictions may not be 100%
+                accurate.</p>
+        </footer>
+    </div>
+
+    <div id="error-toast" class="error-toast">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <span id="error-message">Error message here</span>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
